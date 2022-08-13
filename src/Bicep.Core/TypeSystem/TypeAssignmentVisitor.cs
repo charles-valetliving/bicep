@@ -284,7 +284,7 @@ namespace Bicep.Core.TypeSystem
                     }
                 }
 
-                return TypeValidator.NarrowTypeAndCollectDiagnostics(typeManager, binder, diagnostics, syntax.Value, declaredType, true);
+                return TypeValidator.NarrowTypeAndCollectDiagnostics(typeManager, binder, diagnostics, syntax.Value, declaredType, syntax);
             });
 
         public override void VisitModuleDeclarationSyntax(ModuleDeclarationSyntax syntax)
@@ -459,7 +459,7 @@ namespace Bicep.Core.TypeSystem
                     else
                     {
                         // Collect diagnostics for the configuration type assignment.
-                        TypeValidator.NarrowTypeAndCollectDiagnostics(typeManager, binder, diagnostics, syntax.Config, namespaceType.ConfigurationType.Type, false);
+                        TypeValidator.NarrowTypeAndCollectDiagnostics(typeManager, binder, diagnostics, syntax.Config, namespaceType.ConfigurationType.Type);
                     }
                 }
                 else
@@ -885,10 +885,10 @@ namespace Bicep.Core.TypeSystem
                 }
 
                 baseType = UnwrapType(baseType);
-                return GetArrayItemType(syntax, diagnostics, baseType, indexType);
+                return GetArrayItemType(binder, syntax, diagnostics, baseType, indexType);
             });
 
-        private static ITypeReference GetArrayItemType(ArrayAccessSyntax syntax, IDiagnosticWriter diagnostics, TypeSymbol baseType, TypeSymbol indexType)
+        private static ITypeReference GetArrayItemType(IBinder binder, ArrayAccessSyntax syntax, IDiagnosticWriter diagnostics, TypeSymbol baseType, TypeSymbol indexType)
         {
             switch (baseType)
             {
@@ -936,7 +936,7 @@ namespace Bicep.Core.TypeSystem
                             {
                                 case StringSyntax @string when @string.TryGetLiteralValue() is { } literalValue:
                                     // indexing using a string literal so we know the name of the property
-                                    return GetNamedPropertyType(baseObject, syntax.IndexExpression, literalValue, diagnostics);
+                                    return GetNamedPropertyType(binder, baseObject, syntax.IndexExpression, literalValue, diagnostics);
 
                                 default:
                                     // the property name is itself an expression
@@ -962,7 +962,7 @@ namespace Bicep.Core.TypeSystem
                     {
                         // ensure we enumerate only once since some paths include a side effect that writes a diagnostic
                         var arrayItemTypes = unionType.Members
-                            .Select(baseMemberType => GetArrayItemType(syntax, diagnostics, baseMemberType.Type, indexType))
+                            .Select(baseMemberType => GetArrayItemType(binder, syntax, diagnostics, baseMemberType.Type, indexType))
                             .ToList();
 
                         if (arrayItemTypes.OfType<ErrorType>().Any())
@@ -1007,7 +1007,7 @@ namespace Bicep.Core.TypeSystem
                             return ErrorType.Empty();
                         }
 
-                        return GetNamedPropertyType(objectType, syntax.PropertyName, syntax.PropertyName.IdentifierName, diagnostics);
+                        return GetNamedPropertyType(binder, objectType, syntax.PropertyName, syntax.PropertyName.IdentifierName, diagnostics);
 
                     case DiscriminatedObjectType _:
                         // TODO: We might be able use the declared type here to resolve discriminator to improve the assigned type
@@ -1431,11 +1431,7 @@ namespace Bicep.Core.TypeSystem
         /// <summary>
         /// Gets the type of the property whose name we can obtain at compile-time.
         /// </summary>
-        /// <param name="baseType">The base object type</param>
-        /// <param name="propertyExpressionPositionable">The position of the property name expression</param>
-        /// <param name="propertyName">The resolved property name</param>
-        /// <param name="diagnostics">List of diagnostics to append diagnostics</param>
-        private static TypeSymbol GetNamedPropertyType(ObjectType baseType, IPositionable propertyExpressionPositionable, string propertyName, IDiagnosticWriter diagnostics)
+        private static TypeSymbol GetNamedPropertyType(IBinder binder, ObjectType baseType, SyntaxBase propertyExpression, string propertyName, IDiagnosticWriter diagnostics)
         {
             if (baseType.TypeKind == TypeKind.Any)
             {
@@ -1449,7 +1445,7 @@ namespace Bicep.Core.TypeSystem
             {
                 if (declaredProperty.Flags.HasFlag(TypePropertyFlags.WriteOnly))
                 {
-                    var writeOnlyDiagnostic = DiagnosticBuilder.ForPosition(propertyExpressionPositionable).WriteOnlyProperty(TypeValidator.ShouldWarn(baseType), baseType, propertyName);
+                    var writeOnlyDiagnostic = DiagnosticBuilder.ForPosition(propertyExpression).WriteOnlyProperty(TypeValidator.ShouldWarn(baseType), baseType, propertyName);
                     diagnostics.Write(writeOnlyDiagnostic);
 
                     if (writeOnlyDiagnostic.Level == DiagnosticLevel.Error)
@@ -1460,7 +1456,9 @@ namespace Bicep.Core.TypeSystem
 
                 if (declaredProperty.Flags.HasFlag(TypePropertyFlags.FallbackProperty))
                 {
-                    diagnostics.Write(DiagnosticBuilder.ForPosition(propertyExpressionPositionable).FallbackPropertyUsed(propertyName));
+                    // TODO
+                    //var reportUrl = DiagnosticBuilder.GetTypeInaccuracyUrl(binder, propertyExpression);
+                    diagnostics.Write(propertyExpression, x => x.FallbackPropertyUsed(propertyName, reportUrl: null));
                 }
 
                 // there is - return its type
@@ -1480,7 +1478,7 @@ namespace Bicep.Core.TypeSystem
                 .Select(p => p.Name)
                 .OrderBy(x => x);
 
-            var diagnosticBuilder = DiagnosticBuilder.ForPosition(propertyExpressionPositionable);
+            var diagnosticBuilder = DiagnosticBuilder.ForPosition(propertyExpression);
             var shouldWarn = TypeValidator.ShouldWarn(baseType);
 
             var unknownPropertyDiagnostic = availableProperties.Any() switch
