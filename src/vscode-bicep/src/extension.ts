@@ -31,6 +31,7 @@ import {
 import { CreateBicepConfigurationFile } from "./commands/createConfigurationFile";
 import { DecompileCommand } from "./commands/decompile";
 import { ImportKubernetesManifestCommand } from "./commands/importKubernetesManifest";
+import { PasteAsBicepCommand } from "./commands/pasteAsBicep";
 import { BicepCacheContentProvider, createLanguageService } from "./language";
 import { TreeManager } from "./tree/TreeManager";
 import { updateUiContext } from "./updateUiContext";
@@ -136,6 +137,7 @@ export async function activate(context: ExtensionContext): Promise<void> {
               outputChannelManager
             ),
             new InsertResourceCommand(languageClient),
+            new PasteAsBicepCommand(languageClient),
             new ShowVisualizerCommand(viewManager),
             new ShowVisualizerToSideCommand(viewManager),
             new ShowSourceCommand(viewManager),

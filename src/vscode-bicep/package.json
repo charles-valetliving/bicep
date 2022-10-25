@@ -44,6 +44,7 @@
     "onCommand:bicep.forceModulesRestore",
     "onCommand:bicep.insertResource",
     "onCommand:bicep.importKubernetesManifest",
+    "onCommand:bicep.pasteAsBicep",
     "onCommand:bicep.showSource",
     "onCommand:bicep.showVisualizer",
     "onCommand:bicep.showVisualizerToSide",
@@ -198,6 +199,13 @@
         "icon": "$(cloud-download)"
       },
       {
+        "command": "bicep.pasteAsBicep",
+        "title": "Paste JSON as Bicep",
+        "category": "Bicep",
+        "icon": "$(clippy)",
+        "enablement": "bicep.canPasteAsBicep"
+      },
+      {
         "command": "bicep.createConfigFile",
         "title": "Create Bicep Configuration File",
         "category": "Bicep"
@@ -249,6 +257,12 @@
         "key": "ctrl+b d",
         "mac": "cmd+b d",
         "when": "editorFocus && (resourceLangId == json || resourceLangId == jsonc || resourceLangId == arm-template)"
+      },
+      {
+        "command": "bicep.pasteAsBicep",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "resourceLangId == bicep"
       }
     ],
     "menus": {
@@ -288,6 +302,11 @@
         },
         {
           "command": "bicep.insertResource",
+          "when": "resourceLangId == bicep",
+          "group": "2_bicep_1_edit"
+        },
+        {
+          "command": "bicep.pasteAsBicep",
           "when": "resourceLangId == bicep",
           "group": "2_bicep_1_edit"
         },
@@ -372,6 +391,11 @@
         },
         {
           "command": "bicep.insertResource",
+          "when": "resourceLangId == bicep",
+          "group": "2_bicep_1_edit"
+        },
+        {
+          "command": "bicep.pasteAsBicep",
           "when": "resourceLangId == bicep",
           "group": "2_bicep_1_edit"
         },

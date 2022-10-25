@@ -73,6 +73,7 @@ namespace Bicep.LanguageServer
                     .WithHandler<BicepGetRecommendedConfigLocationHandler>()
                     .WithHandler<BicepSignatureHelpHandler>()
                     .WithHandler<BicepSemanticTokensHandler>()
+                    .WithHandler<BicepAsdfg>()
 
                     .WithHandler<BicepParamsTextDocumentSyncHandler>()
                     .WithHandler<BicepParamsCompletionHandler>()

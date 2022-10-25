@@ -1,0 +1,173 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Azure.Deployments.Core.Entities;
+using Azure.Deployments.Core.Helpers;
+using Bicep.Core.Analyzers.Linter;
+using Bicep.Core.Analyzers.Linter.ApiVersions;
+using Bicep.Core.Configuration;
+using Bicep.Core.Diagnostics;
+using Bicep.Core.Emit;
+using Bicep.Core.Features;
+using Bicep.Core.FileSystem;
+using Bicep.Core.Registry;
+using Bicep.Core.Semantics;
+using Bicep.Core.Semantics.Namespaces;
+using Bicep.Core.Workspaces;
+using Bicep.LanguageServer.CompilationManager;
+using Bicep.LanguageServer.Utils;
+using MediatR;
+using Microsoft.WindowsAzure.ResourceStack.Common.Json;
+using Newtonsoft.Json.Linq;
+using OmniSharp.Extensions.JsonRpc;
+using OmniSharp.Extensions.LanguageServer.Protocol;
+using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
+using OmniSharp.Extensions.LanguageServer.Protocol.Document;
+using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
+
+namespace Bicep.LanguageServer.Handlers
+{
+    // This handler is used to generate compiled .json file for given a bicep file path.
+    // It returns build succeeded/failed message, which can be displayed approriately in IDE output window
+    public class BicepAsdfg : CodeLensHandlerBase
+    {
+        private readonly ICompilationManager compilationManager;
+        private readonly EmitterSettings emitterSettings;
+        private readonly IFeatureProvider features;
+        private readonly IFileResolver fileResolver;
+        private readonly IModuleDispatcher moduleDispatcher;
+        private readonly INamespaceProvider namespaceProvider;
+        private readonly IConfigurationManager configurationManager;
+        private readonly ApiVersionProvider apiVersionProvider;
+
+        public BicepAsdfg(ICompilationManager compilationManager, ISerializer serializer, IFeatureProvider features, EmitterSettings emitterSettings, INamespaceProvider namespaceProvider, IFileResolver fileResolver, IModuleDispatcher moduleDispatcher, ApiVersionProvider apiVersionProvider, IConfigurationManager configurationManager)
+        {
+            this.compilationManager = compilationManager;
+            this.emitterSettings = emitterSettings;
+            this.features = features;
+            this.namespaceProvider = namespaceProvider;
+            this.fileResolver = fileResolver;
+            this.moduleDispatcher = moduleDispatcher;
+            this.configurationManager = configurationManager;
+            this.apiVersionProvider = apiVersionProvider;
+        }
+
+#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
+        public override async Task<CodeLens> Handle(CodeLens request, CancellationToken cancellationToken)
+#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
+        {
+            return new CodeLens() { Data = null, Range = new OmniSharp.Extensions.LanguageServer.Protocol.Models.Range(0, 0, 100, 100), Command = new() { Title = "hello there", Name = "hello", Arguments = null } };
+        }
+
+#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
+        public override async Task<CodeLensContainer> Handle(CodeLensParams request, CancellationToken cancellationToken)
+#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
+        {
+            return new CodeLensContainer(new[] {
+                new CodeLens() { Data = null, Range = new OmniSharp.Extensions.LanguageServer.Protocol.Models.Range(0, 0, 100, 100), Command = new() { Title = "hello there 2", Name = "hello2", Arguments = null } }
+            });
+        }
+
+        protected override CodeLensRegistrationOptions CreateRegistrationOptions(CodeLensCapability capability, ClientCapabilities clientCapabilities)
+        {
+            return new CodeLensRegistrationOptions();
+        }
+
+        //public override Task<string> Handle(string bicepFilePath, CancellationToken cancellationToken)
+        //{
+        //    if (string.IsNullOrWhiteSpace(bicepFilePath))
+        //    {
+        //        throw new ArgumentException("Invalid input file path");
+        //    }
+
+        //    DocumentUri documentUri = DocumentUri.FromFileSystemPath(bicepFilePath);
+        //    string buildOutput = GenerateCompiledFileAndReturnBuildOutputMessage(bicepFilePath, documentUri);
+
+        //    return Task.FromResult(buildOutput);
+        //}
+
+        //private string GenerateCompiledFileAndReturnBuildOutputMessage(string bicepFilePath, DocumentUri documentUri)
+        //{
+        //    string compiledFilePath = PathHelper.GetDefaultBuildOutputPath(bicepFilePath);
+        //    string compiledFile = Path.GetFileName(compiledFilePath);
+
+        //    // If the template exists and contains bicep generator metadata, we can go ahead and replace the file.
+        //    // If not, we'll fail the build.
+        //    if (File.Exists(compiledFilePath) && !TemplateContainsBicepGeneratorMetadata(File.ReadAllText(compiledFilePath)))
+        //    {
+        //        return "Bicep build failed. The output file \"" + compiledFile + "\" already exists and was not generated by Bicep. If overwriting the file is intended, delete it manually and retry the build command.";
+        //    }
+
+        //    var fileUri = documentUri.ToUri();
+        //    RootConfiguration? configuration = null;
+
+        //    try
+        //    {
+        //        configuration = this.configurationManager.GetConfiguration(fileUri);
+        //    }
+        //    catch (ConfigurationException exception)
+        //    {
+        //        // Fail the build if there's configuration errors.
+        //        return exception.Message;
+        //    }
+
+        //    CompilationContext? context = compilationManager.GetCompilation(fileUri);
+        //    Compilation compilation;
+
+        //    if (context is null)
+        //    {
+        //        SourceFileGrouping sourceFileGrouping = SourceFileGroupingBuilder.Build(this.fileResolver, this.moduleDispatcher, new Workspace(), fileUri, configuration);
+        //        compilation = new Compilation(features, namespaceProvider, sourceFileGrouping, configuration, apiVersionProvider, new LinterAnalyzer(configuration));
+        //    }
+        //    else
+        //    {
+        //        compilation = context.Compilation;
+        //    }
+
+        //    var diagnosticsByFile = compilation.GetAllDiagnosticsByBicepFile()
+        //        .FirstOrDefault(x => x.Key.FileUri == fileUri);
+
+        //    if (diagnosticsByFile.Value.Any(x => x.Level == DiagnosticLevel.Error))
+        //    {
+        //        return "Bicep build failed. Please fix below errors:\n" + DiagnosticsHelper.GetDiagnosticsMessage(diagnosticsByFile);
+        //    }
+
+        //    using var fileStream = new FileStream(compiledFilePath, FileMode.Create, FileAccess.ReadWrite);
+        //    var emitter = new TemplateEmitter(compilation.GetEntrypointSemanticModel(), emitterSettings);
+        //    EmitResult result = emitter.Emit(fileStream);
+
+        //    return "Bicep build succeeded. Created ARM template file: " + compiledFile;
+        //}
+
+        //// Returns true if the template contains bicep _generator metadata, false otherwise
+        //public bool TemplateContainsBicepGeneratorMetadata(string template)
+        //{
+        //    try
+        //    {
+        //        if (!string.IsNullOrEmpty(template))
+        //        {
+        //            JToken jtoken = template.FromJson<JToken>();
+        //            if (TemplateHelpers.TryGetTemplateGeneratorObject(jtoken, out DeploymentTemplateGeneratorMetadata generator))
+        //            {
+        //                if (generator.Name == "bicep")
+        //                {
+        //                    return true;
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception)
+        //    {
+        //        return false;
+        //    }
+
+        //    return false;
+        //}
+    }
+}

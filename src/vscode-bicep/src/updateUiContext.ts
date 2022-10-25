@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { commands, window } from "vscode";
+import { commands, env, window } from "vscode";
 import { DecompileCommand } from "./commands/decompile";
 
 export async function updateUiContext(): Promise<void> {
@@ -13,16 +13,27 @@ export async function updateUiContext(): Promise<void> {
       case "arm-template":
       case "json":
       case "jsonc":
-        cannotDecompile = !(await DecompileCommand.mightBeArmTemplate(
+        cannotDecompile = !(await DecompileCommand.mightBeArmTemplateNoThrow(
           currentDocument.uri
         ));
         break;
     }
   }
 
-  commands.executeCommand(
+  await commands.executeCommand(
     "setContext",
     "bicep.cannotDecompile",
     cannotDecompile
+  );
+
+  var clipboardText = await env.clipboard.readText();
+  var canPasteAsBicep = await DecompileCommand.mightBeArmTemplateNoThrow(clipboardText);
+  console.log("");
+  console.log(clipboardText);
+  console.log(`canPasteAsBicep: ${canPasteAsBicep}`);
+  await commands.executeCommand(
+    "setContext",
+    "bicep.canPasteAsBicep",
+    canPasteAsBicep
   );
 }
