@@ -4688,18 +4688,6 @@ OTHER
 
 ---------------------------------------------------------
 
-runtime.unix.System.Console 4.3.0 - OTHER
-
-
-(c) Microsoft Corporation.
-Copyright (c) .NET Foundation and Contributors
-
-OTHER
-
----------------------------------------------------------
-
----------------------------------------------------------
-
 System.Buffers 4.5.1 - MIT
 
 
@@ -7293,6 +7281,18 @@ It also applies even if Microsoft knew or should have known about the possibilit
 
 ---------------------------------------------------------
 
+runtime.unix.System.Console 4.3.0 - OTHER
+
+
+(c) Microsoft Corporation.
+Copyright (c) .NET Foundation and Contributors
+
+OTHER
+
+---------------------------------------------------------
+
+---------------------------------------------------------
+
 runtime.unix.System.Diagnostics.Debug 4.3.0 - OTHER
 
 
@@ -7858,18 +7858,6 @@ OTHER
 ---------------------------------------------------------
 
 System.Runtime.Extensions 4.3.0 - OTHER
-
-
-(c) Microsoft Corporation.
-Copyright (c) .NET Foundation and Contributors
-
-OTHER
-
----------------------------------------------------------
-
----------------------------------------------------------
-
-System.Runtime.Handles 4.3.0 - OTHER
 
 
 (c) Microsoft Corporation.
@@ -10066,6 +10054,18 @@ copyright' Ban Quan Xin Xi
 copyright' Die Informationen
 copyright' Zhu Zuo Quan Zi Xun
 copyright' Zhu Zuo Quan Qing Bao
+Copyright (c) .NET Foundation and Contributors
+
+OTHER
+
+---------------------------------------------------------
+
+---------------------------------------------------------
+
+System.Runtime.Handles 4.3.0 - OTHER
+
+
+(c) Microsoft Corporation.
 Copyright (c) .NET Foundation and Contributors
 
 OTHER
