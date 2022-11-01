@@ -298,7 +298,7 @@ namespace Bicep.Core.Semantics
         /// </summary>
         /// <param name="symbol">The symbol</param>
         public IEnumerable<SyntaxBase> FindReferences(Symbol symbol)
-            => FindReferences(symbol, this.SourceFile.ProgramSyntax);
+            => this.Binder.GetReferences(symbol);
 
         /// <summary>
         /// Returns all syntax nodes that represent a reference to the specified symbol in the given syntax tree.  This includes the definitions

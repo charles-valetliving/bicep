@@ -34,9 +34,9 @@ namespace Bicep.Core.Analyzers.Linter.Rules
             // Same issue for unused-params rule.
 
             // variables must have a reference of type VariableAccessSyntax
-            var unreferencedVariables = model.Root.Declarations.OfType<VariableSymbol>()
-                .Where(sym => !model.FindReferences(sym).OfType<VariableAccessSyntax>().Any())
-                .Where(sym => sym.NameSyntax.IsValid);
+            var unreferencedVariables = model.Root.VariableDeclarations
+                .Where(sym => sym.NameSyntax.IsValid)
+                .Where(sym => !model.FindReferences(sym).Any(x => x != sym.DeclaringSyntax));
             foreach (var sym in unreferencedVariables)
             {
                 yield return CreateRemoveUnusedDiagnosticForSpan(diagnosticLevel, sym.Name, sym.NameSyntax, sym.DeclaringSyntax, model.SourceFile.ProgramSyntax);
@@ -47,9 +47,8 @@ namespace Bicep.Core.Analyzers.Linter.Rules
 
             // local variables must have a reference of type VariableAccessSyntax
             var unreferencedLocalVariables = model.Root.Declarations.OfType<LocalVariableSymbol>()
-                        .Where(sym => !model.FindReferences(sym).OfType<VariableAccessSyntax>().Any())
-                        .Where(sym => sym.NameSyntax.IsValid);
-
+                .Where(sym => sym.NameSyntax.IsValid)
+                .Where(sym => !model.FindReferences(sym).Any(x => x != sym.DeclaringSyntax));
             foreach (var sym in unreferencedLocalVariables)
             {
                 yield return CreateRemoveUnusedDiagnosticForSpan(diagnosticLevel, sym.Name, sym.NameSyntax, sym.DeclaringSyntax, model.SourceFile.ProgramSyntax);

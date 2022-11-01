@@ -16,6 +16,7 @@ namespace Bicep.Core.Semantics
     {
         private readonly BicepSourceFile bicepFile;
         private readonly ImmutableDictionary<SyntaxBase, Symbol> bindings;
+        private readonly ImmutableDictionary<Symbol, ImmutableArray<SyntaxBase>> reverseBindings;
         private readonly ImmutableDictionary<DeclaredSymbol, ImmutableArray<DeclaredSymbol>> cyclesBySymbol;
 
         public Binder(INamespaceProvider namespaceProvider, IFeatureProvider features, BicepSourceFile sourceFile, ISymbolContext symbolContext)
@@ -28,6 +29,9 @@ namespace Bicep.Core.Semantics
             this.NamespaceResolver = GetNamespaceResolver(features, namespaceProvider, this.TargetScope, uniqueDeclarations);
             this.bindings = NameBindingVisitor.GetBindings(sourceFile.ProgramSyntax, uniqueDeclarations, NamespaceResolver, outermostScopes);
             this.cyclesBySymbol = GetCyclesBySymbol(sourceFile, this.bindings);
+            this.reverseBindings = this.bindings
+                .GroupBy(x => x.Value, x => x.Key)
+                .ToImmutableDictionary(x => x.Key, x => x.ToImmutableArray());
 
             this.FileSymbol = new FileSymbol(
                 symbolContext,
@@ -78,5 +82,8 @@ namespace Bicep.Core.Semantics
         {
             return CyclicCheckVisitor.FindCycles(sourceFile.ProgramSyntax, bindings);
         }
+
+        public ImmutableArray<SyntaxBase> GetReferences(Symbol symbol)
+            => reverseBindings.TryGetValue(symbol, out var value) ? value : ImmutableArray<SyntaxBase>.Empty;
     }
 }

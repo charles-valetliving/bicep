@@ -30,10 +30,13 @@ namespace Bicep.Core.Analyzers.Linter.Rules
         {
             // VariableAccessSyntax indicates a reference to the parameter
             var unreferencedParams = model.Root.ParameterDeclarations
-                .Where(sym => !model.FindReferences(sym).OfType<VariableAccessSyntax>().Any())
-                .Where(sym => sym.NameSyntax.IsValid);
+                .Where(sym => sym.NameSyntax.IsValid)
+                .Where(sym => !model.FindReferences(sym).Any(x => x != sym.DeclaringSyntax));
 
-            return unreferencedParams.Select(param => CreateRemoveUnusedDiagnosticForSpan(diagnosticLevel, param.Name, param.NameSyntax, param.DeclaringSyntax, model.SourceFile.ProgramSyntax));
+            foreach (var param in unreferencedParams)
+            {
+                yield return CreateRemoveUnusedDiagnosticForSpan(diagnosticLevel, param.Name, param.NameSyntax, param.DeclaringSyntax, model.SourceFile.ProgramSyntax);
+            }
         }
 
         override protected string GetCodeFixDescription(string name)

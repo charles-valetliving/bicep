@@ -1,5 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using Bicep.Core.Semantics.Namespaces;
 using Bicep.Core.Syntax;
@@ -16,6 +17,8 @@ namespace Bicep.Core.Semantics
         FileSymbol FileSymbol { get; }
 
         Symbol? GetSymbolInfo(SyntaxBase syntax);
+
+        ImmutableArray<SyntaxBase> GetReferences(Symbol symbol);
 
         ImmutableArray<DeclaredSymbol>? TryGetCycle(DeclaredSymbol declaredSymbol);
     }
