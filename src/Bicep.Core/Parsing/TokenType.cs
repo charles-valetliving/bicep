@@ -49,5 +49,7 @@ namespace Bicep.Core.Parsing
         DoubleQuestion,
         DoubleColon,
         Arrow,
+        WithKeyword,
+        AsKeyword,
     }
 }

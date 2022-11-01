@@ -4,8 +4,9 @@ using System;
 
 namespace Bicep.LanguageServer.Completions
 {
+    // TODO: investigating using https://learn.microsoft.com/en-us/dotnet/api/system.collections.bitarray?redirectedfrom=MSDN&view=net-6.0.
     [Flags]
-    public enum BicepCompletionContextKind
+    public enum BicepCompletionContextKind : long
     {
         /// <summary>
         /// No specific information about the current completion context is available.
@@ -15,163 +16,168 @@ namespace Bicep.LanguageServer.Completions
         /// <summary>
         /// The current location represents the beginning of a declaration.
         /// </summary>
-        TopLevelDeclarationStart = 1 << 0,
+        TopLevelDeclarationStart = 1L << 0,
 
         /// <summary>
         /// The current location needs a parameter type.
         /// </summary>
-        ParameterType = 1 << 1,
+        ParameterType = 1L << 1,
 
         /// <summary>
         /// The current location needs an output type.
         /// </summary>
-        OutputType = 1 << 2,
+        OutputType = 1L << 2,
 
         /// <summary>
         /// The current location needs an expression
         /// </summary>
-        Expression = 1 << 3,
+        Expression = 1L << 3,
 
         /// <summary>
         /// The current location needs an object property name.
         /// </summary>
-        ObjectPropertyName = 1 << 4,
+        ObjectPropertyName = 1L << 4,
 
         /// <summary>
         /// The current location needs a property value.
         /// </summary>
-        PropertyValue = 1 << 5,
+        PropertyValue = 1L << 5,
 
         /// <summary>
         /// The current location needs an array item.
         /// </summary>
-        ArrayItem = 1 << 6,
+        ArrayItem = 1L << 6,
 
         /// <summary>
         /// The current location needs a resource type string.
         /// </summary>
-        ResourceType = 1 << 7,
+        ResourceType = 1L << 7,
 
         /// <summary>
         /// The current location needs a module path.
         /// </summary>
-        ModulePath = 1 << 8,
+        ModulePath = 1L << 8,
 
         /// <summary>
         /// The current location needs a resource body.
         /// </summary>
-        ResourceBody = 1 << 9,
+        ResourceBody = 1L << 9,
 
         /// <summary>
         /// The current location needs a module body.
         /// </summary>
-        ModuleBody = 1 << 10,
+        ModuleBody = 1L << 10,
 
         /// <summary>
         /// The current location is accessing properties or methods.
         /// </summary>
-        MemberAccess = 1 << 11,
+        MemberAccess = 1L << 11,
 
         /// <summary>
         /// The current location is accessing a nested resource.
         /// </summary>
-        ResourceAccess = 1 << 12,
+        ResourceAccess = 1L << 12,
 
         /// <summary>
         /// The current location needs target scope value.
         /// </summary>
-        TargetScope = 1 << 13,
+        TargetScope = 1L << 13,
 
         /// <summary>
         /// The current location needs an array index.
         /// </summary>
-        ArrayIndex = 1 << 14,
+        ArrayIndex = 1L << 14,
 
         /// <summary>
         /// The current location needs a decorator name.
         /// </summary>
-        DecoratorName = 1 << 15,
+        DecoratorName = 1L << 15,
 
         /// <summary>
         /// The current location could be the start of a nested resource declaration.
         /// </summary>
-        NestedResourceDeclarationStart = 1 << 16,
+        NestedResourceDeclarationStart = 1L << 16,
 
         /// <summary>
         /// The current location needs a variable value.
         /// </summary>
-        VariableValue = 1 << 17,
+        VariableValue = 1L << 17,
 
         /// <summary>
         /// The current location needs an output value.
         /// </summary>
-        OutputValue = 1 << 18,
+        OutputValue = 1L << 18,
 
         /// <summary>
         /// The current location needs a parameter default value.
         /// </summary>
-        ParameterDefaultValue = 1 << 19,
+        ParameterDefaultValue = 1L << 19,
 
         /// <summary>
         /// The current location is not a valid scope where we can offer completions.
         /// </summary>
         /// <remarks>This is used to prevent fallback to Expression kind</remarks>
-        NotValid = 1 << 20,
+        NotValid = 1L << 20,
 
         /// <summary>
         /// The current location is after the resource type.
         /// </summary>
-        ResourceTypeFollower = 1 << 21,
+        ResourceTypeFollower = 1L << 21,
 
         /// <summary>
         /// This is used in conjunction with ObjectPropertyName and indicates that the colon token
         /// is present in the ObjectPropertySyntax and does not need to be included in the completion.
         /// </summary>
-        ObjectPropertyColonExists = 1 << 22,
+        ObjectPropertyColonExists = 1L << 22,
 
         /// <summary>
         /// We're at this place in an import statement: 'import foo |'
         /// </summary>
-        ImportProviderFollower = 1 << 23,
+        ExpectingImportWithOrAsKeyword = 1L << 23,
 
         /// <summary>
         /// We're at this place in an import statement: 'import | as foo'
         /// </summary>
-        ImportFollower = 1 << 24,
+        ExpectingImportSpecification = 1L << 24,
 
         /// <summary>
         /// We're inside a function parentheses: 'someFunc(|)'
         /// </summary>
-        FunctionArgument = 1 << 25,
+        FunctionArgument = 1L << 25,
 
         /// <summary>
         /// The current location is after # sign.
         /// </summary>
-        DisableNextLineDiagnosticsDirectiveStart = 1 << 26,
+        DisableNextLineDiagnosticsDirectiveStart = 1L << 26,
 
         /// <summary>
         /// The current location is after '#disable-next-line |'.
         /// </summary>
-        DisableNextLineDiagnosticsCodes = 1 << 27,
+        DisableNextLineDiagnosticsCodes = 1L << 27,
 
         /// <summary>
         /// We're at this place in an import statement: 'import foo as bar |'
         /// </summary>
-        ImportAliasFollower = 1 << 28,
+        ExpectingImportConfig = 1L << 28,
 
         /// <summary>
         /// The current location needs a bicep file path completion for using declaration
         /// </summary>
-        UsingFilePath = 1 << 29,
+        UsingFilePath = 1L << 29,
 
         /// <summary>
         /// The current location needs a parameter identifier completion from corresponding bicep file
         /// </summary>
-        ParamIdentifier = 1 << 30,
+        ParamIdentifier = 1L << 30,
 
         /// <summary>
         /// The current location needs a parameter value completion from allowed values in corresponding bicep file
         /// </summary>
-        ParamValue = 1 << 31
+        ParamValue = 1L << 31,
+
+        /// <summary>
+        /// We're at this place in an import statement: 'import 'foo@1.0.0' with { foo: true } as |'
+        /// </summary>
+        ExpectingImportAsKeyword = 1L << 32,
     }
 }
